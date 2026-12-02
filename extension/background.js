@@ -36,6 +36,16 @@ async function poll(){
     clearSnapshots();const s=snapshots.get(job.args.tab_token);if(!s){await report(c,job,'failed',{error:'Snapshot expired; list tabs again'});return;}
     const t=await browser.tabs.get(s.id).catch(()=>null);if(!t||!eligible(t)||t.url!==s.url){await report(c,job,'failed',{error:'Tab no longer matches the snapshot'});return;}
     pending={job,display:{operation:'Close tab',title:t.title??'',url:t.url}};
+  }else if(job.operation==='close_tabs'){
+    clearSnapshots();const tokens=job.args.tab_tokens;
+    if(!Array.isArray(tokens)||tokens.length<1||tokens.length>100||new Set(tokens).size!==tokens.length){await report(c,job,'rejected',{reason:'Invalid bulk selection'});return;}
+    const selected=[], skipped=[];const ids=new Set();
+    for(const token of tokens){const s=snapshots.get(token);const t=s?await browser.tabs.get(s.id).catch(()=>null):null;
+      if(!t||!eligible(t)||t.url!==s.url||t.active||t.pinned||ids.has(t.id)){skipped.push({tab_token:token,reason:'Unavailable, changed, protected or duplicate'});continue;}
+      ids.add(t.id);selected.push({token,id:t.id,title:t.title??'',url:t.url});
+    }
+    if(!selected.length){await report(c,job,'failed',{error:'No eligible tabs',skipped});return;}
+    pending={job,selected,skipped,display:{operation:'Close '+selected.length+' tabs',tabs:selected.map(({title,url})=>({title,url})),skipped_count:skipped.length}};
   }else await report(c,job,'rejected',{reason:'Unsupported operation'});
  }catch(e){lastError=String(e.message);}finally{busy=false;}
 }
@@ -51,6 +61,16 @@ async function decide(id,approved){
     else if(job.operation==='close_tab'){
       clearSnapshots();const s=snapshots.get(job.args.tab_token);if(!s)throw new Error('Snapshot expired');const tab=await browser.tabs.get(s.id);if(!eligible(tab)||tab.url!==s.url)throw new Error('Tab changed; refusing to close');
       await browser.tabs.remove(s.id);snapshots.delete(job.args.tab_token);result={closed:true,id:s.id};
+    }else if(job.operation==='close_tabs'){
+      const closed=[],skipped=[...item.skipped];
+      for(const entry of item.selected){
+        if(Date.now()>job.expires_at){skipped.push({tab_token:entry.token,reason:'Request expired'});continue;}
+        try{const t=await browser.tabs.get(entry.id);const s=snapshots.get(entry.token);
+          if(!s||Date.now()-s.created>300000||!eligible(t)||t.url!==entry.url||t.active||t.pinned)throw new Error('Tab changed or protected');
+          await browser.tabs.remove(entry.id);snapshots.delete(entry.token);closed.push(entry.id);
+        }catch(e){skipped.push({tab_token:entry.token,reason:String(e.message)});}
+      }
+      result={closed_count:closed.length,closed_ids:closed,skipped_count:skipped.length,skipped};
     }else throw new Error('Unknown action');
    }catch(e){await report(c,job,'failed',{error:String(e.message)});return {error:String(e.message)};}
    try{await report(c,job,'completed',result);}catch{lastError='Action executed locally but acknowledgement failed; do not retry without checking.';return {error:lastError};}

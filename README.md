@@ -5,7 +5,7 @@ A privacy-first, single-user prototype for finding and managing your existing Fi
 ## Features
 - List devices and their last contact.
 - List or search tabs by title and URL, with pagination (up to 100 results per request).
-- Open and close individual tabs with local approval.
+- Open tabs and close individual tabs or a batch of up to 100 selected tabs with local approval. Bulk close skips active, pinned or changed tabs.
 - Return active/pinned state, window ID and last access time where Firefox supplies them.
 - Exclude private and internal browser tabs; strip URL query strings and fragments by default.
 - No page content, cookies, passwords, browsing history or Firefox Sync account keys are requested.
@@ -37,9 +37,10 @@ Setup generates a private config.local.json with distinct random device and agen
 | list_tabs | Live paginated list, optional title/URL search |
 | open_tab | Request opening one HTTP(S) URL |
 | close_tab | Request closing one tab using a short-lived snapshot token |
+| close_tabs | Request closing up to 100 selected snapshot tokens with one local approval |
 | get_job | Check a request's actual outcome |
 
-To search hundreds of tabs, use the query parameter or paginate with next_offset. Search is literal case-insensitive substring matching; semantic matching can be performed by the AI client over the returned metadata. Bulk actions are not implemented yet.
+To search hundreds of tabs, use the query parameter or paginate with next_offset. Search is literal case-insensitive substring matching; semantic matching can be performed by the AI client over the returned metadata. Bulk close previews exact targets on the device, skips active/pinned/changed tabs and returns the closed/skipped counts.
 
 ## Android and remote hosting
 
@@ -58,6 +59,6 @@ Read [the privacy draft](docs/PRIVACY-DRAFT.md), [publication checklist](docs/PU
 ## Next milestones
 
 - Real Android testing, including hundreds of tabs and suspended browser behavior.
-- Bulk close with preview and a single local approval; duplicate detection.
+- Duplicate detection and semantic search improvements.
 - Production MCP SDK, OAuth and secure per-user device pairing.
 - Signed Firefox add-on, stable HTTPS deployment and ChatGPT plugin submission.

@@ -23,3 +23,5 @@ test('500 mobile tabs can be searched and paginated without omissions in a stabl
  assert.equal(result.total,50);assert.equal(result.tabs.length,50);assert.equal(result.next_offset,null);
  assert.ok(result.tabs.every(t=>t.title.startsWith('Quantum paper')));
 });
+
+test('bulk approval skips active/pinned and changed tabs and reports exact outcome',async()=>{const h=await harness();h.tabs.length=0;for(let i=1;i<=5;i++)h.tabs.push({id:i,title:'Tab '+i,url:'https://example.org/'+i,active:i===1,pinned:i===2});await h.request('list_tabs',{});const tokens=h.result.result.tabs.map(t=>t.tab_token);const s=await h.request('close_tabs',{tab_tokens:tokens});assert.equal(s.pending.tabs.length,3);assert.equal(s.pending.skipped_count,2);assert.equal(h.tabs.length,5);h.tabs[2].url='https://changed.example';await h.send({type:'decide',id:s.pending.id,approved:true});assert.equal(h.result.status,'completed');assert.equal(h.result.result.closed_count,2);assert.equal(h.result.result.skipped_count,3);assert.equal(h.tabs.length,3);});
