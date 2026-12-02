@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tab Manager MCP</title><link rel="stylesheet" href="popup.css"></head><body>
+<main><h1>Tab Manager MCP</h1><p class="muted">Connect only to a bridge you control. Private tabs are excluded. No page content is read.</p>
+<label>Bridge HTTPS origin <input id="origin" type="url" placeholder="https://bridge.example.com" autocomplete="off"></label>
+<label>Device credential <input id="token" type="password" autocomplete="off"></label>
+<label class="check"><input type="checkbox" id="enabled"> Enable connection</label>
+<label class="check"><input type="checkbox" id="includeQuery"> Share URL query strings and fragments (may contain sensitive information)</label>
+<label class="check"><input type="checkbox" id="allowWrites"> Allow requests to open or close tabs (local approval still required)</label>
+<div class="buttons"><button id="save">Save settings</button><button id="poll">Check now</button></div><p id="status" role="status"></p>
+<section id="request" hidden><h2>Action requested</h2><p id="details"></p><div class="buttons"><button id="approve">Approve once</button><button id="reject">Reject</button></div></section>
+<p class="muted">Keep this popup open while testing. Android may suspend background polling. Turn off the connection to stop sharing.</p></main><script src="popup.js"></script></body></html>
