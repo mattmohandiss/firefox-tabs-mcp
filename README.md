@@ -48,7 +48,7 @@ Follow Mozilla's [Android extension development guide](https://extensionworkshop
 
 Run the server on a persistent private Node host, reachable by Android over trusted HTTPS. Use the separate android credential. The server uses an in-memory queue and does not terminate TLS; configure a private authenticated reverse proxy. The Dockerfile expects a config mounted at /config/config.local.json; configure host as 0.0.0.0 inside the container and keep the exposed port private. Do not log request/response bodies or authorization headers.
 
-Do not deploy the current implementation as Vercel serverless functions: the process-local queue does not persist across instances. A durable atomic job store and production OAuth are required before public deployment.
+A Vercel serverless adapter and Redis job store are available for private testing. See [Vercel setup](docs/VERCEL.md). The live Redis and Android tests are still required; production OAuth is required before public deployment.
 
 ## Privacy and limitations
 
@@ -60,5 +60,5 @@ Read [the privacy draft](docs/PRIVACY-DRAFT.md), [publication checklist](docs/PU
 
 - Real Android testing, including hundreds of tabs and suspended browser behavior.
 - Duplicate detection and semantic search improvements.
-- Production MCP SDK, OAuth and secure per-user device pairing.
+- Live Redis verification, production MCP SDK, OAuth and secure per-user device pairing.
 - Signed Firefox add-on, stable HTTPS deployment and ChatGPT plugin submission.

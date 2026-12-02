@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {"api/bridge.mjs": {"maxDuration": 30}},
+  "rewrites": [
+    {"source": "/mcp", "destination": "/api/bridge?route=/mcp"},
+    {"source": "/device/poll", "destination": "/api/bridge?route=/device/poll"},
+    {"source": "/device/result", "destination": "/api/bridge?route=/device/result"},
+    {"source": "/health", "destination": "/api/bridge?route=/health"}
+  ]
+}
